@@ -8,19 +8,31 @@ import type {
 } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 
-export namespace registerQuantitativeModel {
+export namespace registerConceptNode {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
-    alphaLevel: {
-      displayName: 'AlphaLevel';
+    canonicalLabel: {
+      displayName: 'CanonicalLabel';
       multiplicity: false;
       nullable: false;
-      type: 'double';
+      type: 'string';
     };
-    claimId: {
-      displayName: 'ClaimId';
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
       multiplicity: false;
       nullable: true;
+      type: 'string';
+    };
+    classificationCode: {
+      displayName: 'ClassificationCode';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
+    };
+    conceptNodeId: {
+      displayName: 'ConceptNodeId';
+      multiplicity: false;
+      nullable: false;
       type: 'string';
     };
     createdAt: {
@@ -47,35 +59,35 @@ export namespace registerQuantitativeModel {
       nullable: false;
       type: 'string';
     };
-    isActive: {
-      displayName: 'IsActive';
+    hierarchyDepth: {
+      displayName: 'HierarchyDepth';
+      multiplicity: false;
+      nullable: false;
+      type: 'integer';
+    };
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
       multiplicity: false;
       nullable: true;
-      type: 'boolean';
-    };
-    methodology: {
-      displayName: 'Methodology';
-      multiplicity: false;
-      nullable: false;
       type: 'string';
     };
-    modelId: {
-      displayName: 'ModelId';
-      multiplicity: false;
-      nullable: false;
-      type: 'string';
-    };
-    modelName: {
-      displayName: 'ModelName';
-      multiplicity: false;
-      nullable: false;
-      type: 'string';
-    };
-    registeredAt: {
-      displayName: 'RegisteredAt';
+    parentConceptCode: {
+      displayName: 'ParentConceptCode';
       multiplicity: false;
       nullable: true;
-      type: 'timestamp';
+      type: 'string';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    schemeEntryId: {
+      displayName: 'SchemeEntryId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
     };
     updatedAt: {
       displayName: 'UpdatedAt';
@@ -92,12 +104,16 @@ export namespace registerQuantitativeModel {
   };
 
   /**
-   * Registers a new statistical or actuarial model with its alpha level and methodology.
+   * Deterministically register a ISCO-2120 concept node from the official codebook.
    */
   export interface Params {
-    readonly alphaLevel: ActionParam.PrimitiveType<'double'>;
+    readonly canonicalLabel: ActionParam.PrimitiveType<'string'>;
 
-    readonly claimId?: ActionParam.PrimitiveType<'string'> | null;
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly classificationCode: ActionParam.PrimitiveType<'string'>;
+
+    readonly conceptNodeId: ActionParam.PrimitiveType<'string'>;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
@@ -107,15 +123,15 @@ export namespace registerQuantitativeModel {
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly isActive?: ActionParam.PrimitiveType<'boolean'> | null;
+    readonly hierarchyDepth: ActionParam.PrimitiveType<'integer'>;
 
-    readonly methodology: ActionParam.PrimitiveType<'string'>;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly modelId: ActionParam.PrimitiveType<'string'>;
+    readonly parentConceptCode?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly modelName: ActionParam.PrimitiveType<'string'>;
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly registeredAt?: ActionParam.PrimitiveType<'timestamp'> | null;
+    readonly schemeEntryId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -125,69 +141,71 @@ export namespace registerQuantitativeModel {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Registers a new statistical or actuarial model with its alpha level and methodology.
+     * Deterministically register a ISCO-2120 concept node from the official codebook.
      */
     applyAction<OP extends ApplyActionOptions>(
-      args: registerQuantitativeModel.Params,
+      args: registerConceptNode.Params,
       options?: OP,
     ): Promise<ActionReturnTypeForOptions<OP>>;
 
     batchApplyAction<OP extends ApplyBatchActionOptions>(
-      args: ReadonlyArray<registerQuantitativeModel.Params>,
+      args: ReadonlyArray<registerConceptNode.Params>,
       options?: OP,
     ): Promise<ActionReturnTypeForOptions<OP>>;
   }
 }
 
 /**
- * Registers a new statistical or actuarial model with its alpha level and methodology.
+ * Deterministically register a ISCO-2120 concept node from the official codebook.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
- * @param {ActionParam.PrimitiveType<"double">} alphaLevel
- * @param {ActionParam.PrimitiveType<"string">} [claimId]
+ * @param {ActionParam.PrimitiveType<"string">} canonicalLabel
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
+ * @param {ActionParam.PrimitiveType<"string">} classificationCode
+ * @param {ActionParam.PrimitiveType<"string">} conceptNodeId
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"boolean">} [isActive]
- * @param {ActionParam.PrimitiveType<"string">} methodology
- * @param {ActionParam.PrimitiveType<"string">} modelId
- * @param {ActionParam.PrimitiveType<"string">} modelName
- * @param {ActionParam.PrimitiveType<"timestamp">} [registeredAt]
+ * @param {ActionParam.PrimitiveType<"integer">} hierarchyDepth
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [parentConceptCode]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
+ * @param {ActionParam.PrimitiveType<"string">} [schemeEntryId]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
-export interface registerQuantitativeModel extends ActionDefinition<registerQuantitativeModel.Signatures> {
+export interface registerConceptNode extends ActionDefinition<registerConceptNode.Signatures> {
   __DefinitionMetadata?: {
-    apiName: 'registerQuantitativeModel';
-    description: 'Registers a new statistical or actuarial model with its alpha level and methodology.';
-    displayName: 'Register Quantitative Model';
+    apiName: 'registerConceptNode';
+    description: 'Deterministically register a ISCO-2120 concept node from the official codebook.';
+    displayName: 'Register Concept Node';
     modifiedEntities: {
-      QuantitativeModel: {
+      Isco2120ConceptNode: {
         created: true;
         modified: false;
       };
     };
-    parameters: registerQuantitativeModel.ParamsDefinition;
-    rid: 'ri.action.register-quantitative-model';
+    parameters: registerConceptNode.ParamsDefinition;
+    rid: 'ri.action.register-concept-node';
     status: 'ACTIVE';
     type: 'action';
-    unsanitizedApiName: 'register-quantitative-model';
+    unsanitizedApiName: 'register-concept-node';
 
-    signatures: registerQuantitativeModel.Signatures;
+    signatures: registerConceptNode.Signatures;
   };
-  apiName: 'registerQuantitativeModel';
+  apiName: 'registerConceptNode';
   type: 'action';
-  unsanitizedApiName: 'register-quantitative-model';
+  unsanitizedApiName: 'register-concept-node';
   osdkMetadata: typeof $osdkMetadata;
 }
 
-export const registerQuantitativeModel: registerQuantitativeModel = {
-  apiName: 'registerQuantitativeModel',
+export const registerConceptNode: registerConceptNode = {
+  apiName: 'registerConceptNode',
   type: 'action',
-  unsanitizedApiName: 'register-quantitative-model',
+  unsanitizedApiName: 'register-concept-node',
   osdkMetadata: $osdkMetadata,
 };

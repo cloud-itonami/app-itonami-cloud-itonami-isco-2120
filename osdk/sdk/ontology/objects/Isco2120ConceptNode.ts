@@ -1,8 +1,8 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { QuantitativeModel } from './QuantitativeModel.js';
-import type { GovernanceDecision } from './GovernanceDecision.js';
+import type { Isco2120SchemeEntry } from './Isco2120SchemeEntry.js';
+import type { Isco2120CrosswalkEdge } from './Isco2120CrosswalkEdge.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -16,59 +16,60 @@ import type {
   SingleLinkAccessor as $SingleLinkAccessor,
 } from '@osdk/client';
 
-export namespace StatisticalClaim {
+export namespace Isco2120ConceptNode {
   export type PropertyKeys =
-    | 'claimId'
-    | 'claimText'
+    | 'canonicalLabel'
+    | 'canonicalTargetId'
+    | 'classificationCode'
+    | 'conceptNodeId'
     | 'createdAt'
-    | 'decisionId'
-    | 'effectSize'
     | 'egressPermitted'
     | 'executionMode'
     | 'governanceStatus'
-    | 'isSignificant'
-    | 'pValue'
-    | 'registeredAlpha'
-    | 'sampleSize'
+    | 'hierarchyDepth'
+    | 'ontologyVerificationState'
+    | 'parentConceptCode'
+    | 'repositoryAnchorId'
+    | 'schemeEntryId'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly governingDecision: $SingleLinkAccessor<GovernanceDecision>;
-    readonly supportedClaims: QuantitativeModel.ObjectSet;
+    readonly crosswalkEdges: Isco2120CrosswalkEdge.ObjectSet;
+    readonly schemeEntry: $SingleLinkAccessor<Isco2120SchemeEntry>;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'ClaimId'
+     *   display name: 'CanonicalLabel'
      */
-    readonly claimId: $PropType['string'];
+    readonly canonicalLabel: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'ClaimText'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly claimText: $PropType['string'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'ClassificationCode'
+     */
+    readonly classificationCode: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'ConceptNodeId'
+     */
+    readonly conceptNodeId: $PropType['string'];
     /**
      *   property status: active
      *
      *   display name: 'CreatedAt'
      */
     readonly createdAt: $PropType['timestamp'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'DecisionId'
-     */
-    readonly decisionId: $PropType['string'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'EffectSize'
-     */
-    readonly effectSize: $PropType['double'] | undefined;
     /**
      *   property status: active
      *
@@ -90,27 +91,33 @@ export namespace StatisticalClaim {
     /**
      *   property status: active
      *
-     *   display name: 'IsSignificant'
+     *   display name: 'HierarchyDepth'
      */
-    readonly isSignificant: $PropType['boolean'] | undefined;
+    readonly hierarchyDepth: $PropType['integer'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'PValue'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly pValue: $PropType['double'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'RegisteredAlpha'
+     *   display name: 'ParentConceptCode'
      */
-    readonly registeredAlpha: $PropType['double'] | undefined;
+    readonly parentConceptCode: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'SampleSize'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly sampleSize: $PropType['integer'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'SchemeEntryId'
+     */
+    readonly schemeEntryId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -126,35 +133,35 @@ export namespace StatisticalClaim {
   }
   export type StrictProps = Props;
 
-  export interface ObjectSet extends $ObjectSet<StatisticalClaim, StatisticalClaim.ObjectSet> {}
+  export interface ObjectSet extends $ObjectSet<Isco2120ConceptNode, Isco2120ConceptNode.ObjectSet> {}
 
   export type OsdkInstance<
     OPTIONS extends never | '$rid' = never,
-    K extends keyof StatisticalClaim.Props = keyof StatisticalClaim.Props,
-  > = $Osdk.Instance<StatisticalClaim, OPTIONS, K>;
+    K extends keyof Isco2120ConceptNode.Props = keyof Isco2120ConceptNode.Props,
+  > = $Osdk.Instance<Isco2120ConceptNode, OPTIONS, K>;
 
   /** @deprecated use OsdkInstance */
   export type OsdkObject<
     OPTIONS extends never | '$rid' = never,
-    K extends keyof StatisticalClaim.Props = keyof StatisticalClaim.Props,
+    K extends keyof Isco2120ConceptNode.Props = keyof Isco2120ConceptNode.Props,
   > = OsdkInstance<OPTIONS, K>;
 }
 
-export interface StatisticalClaim extends $ObjectTypeDefinition {
+export interface Isco2120ConceptNode extends $ObjectTypeDefinition {
   osdkMetadata: typeof $osdkMetadata;
   type: 'object';
-  apiName: 'StatisticalClaim';
-  primaryKeyApiName: 'claimId';
+  apiName: 'Isco2120ConceptNode';
+  primaryKeyApiName: 'conceptNodeId';
   primaryKeyType: 'string';
   __DefinitionMetadata?: {
-    objectSet: StatisticalClaim.ObjectSet;
-    props: StatisticalClaim.Props;
-    linksType: StatisticalClaim.Links;
-    strictProps: StatisticalClaim.StrictProps;
-    requiredProps: 'claimId';
-    apiName: 'StatisticalClaim';
-    description: 'A claim asserting statistical significance or effect, subject to p-value and alpha arithmetic invariants.';
-    displayName: 'Statistical Claim';
+    objectSet: Isco2120ConceptNode.ObjectSet;
+    props: Isco2120ConceptNode.Props;
+    linksType: Isco2120ConceptNode.Links;
+    strictProps: Isco2120ConceptNode.StrictProps;
+    requiredProps: 'conceptNodeId';
+    apiName: 'Isco2120ConceptNode';
+    description: 'Deterministic classification node implementing oac.ShokugyoGyoseiBunrui.';
+    displayName: 'ISCO-2120 Concept Node';
     icon: {
       type: 'blueprint';
       color: '#2D72D2';
@@ -162,49 +169,49 @@ export interface StatisticalClaim extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      governingDecision: $ObjectMetadata.Link<GovernanceDecision, false>;
-      supportedClaims: $ObjectMetadata.Link<QuantitativeModel, true>;
+      crosswalkEdges: $ObjectMetadata.Link<Isco2120CrosswalkEdge, true>;
+      schemeEntry: $ObjectMetadata.Link<Isco2120SchemeEntry, false>;
     };
     pluralDisplayName: '';
-    primaryKeyApiName: 'claimId';
+    primaryKeyApiName: 'conceptNodeId';
     primaryKeyType: 'string';
     properties: {
       /**
        *   property status: active
        *
-       *   display name: 'ClaimId'
+       *   display name: 'CanonicalLabel'
        */
-      claimId: $PropertyDef<'string', 'non-nullable', 'single'>;
+      canonicalLabel: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'ClaimText'
+       *   display name: 'CanonicalTargetId'
        */
-      claimText: $PropertyDef<'string', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'ClassificationCode'
+       */
+      classificationCode: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'ConceptNodeId'
+       */
+      conceptNodeId: $PropertyDef<'string', 'non-nullable', 'single'>;
       /**
        *   property status: active
        *
        *   display name: 'CreatedAt'
        */
       createdAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'DecisionId'
-       */
-      decisionId: $PropertyDef<'string', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'EffectSize'
-       */
-      effectSize: $PropertyDef<'double', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -226,27 +233,33 @@ export interface StatisticalClaim extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsSignificant'
+       *   display name: 'HierarchyDepth'
        */
-      isSignificant: $PropertyDef<'boolean', 'nullable', 'single'>;
+      hierarchyDepth: $PropertyDef<'integer', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'PValue'
+       *   display name: 'OntologyVerificationState'
        */
-      pValue: $PropertyDef<'double', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'RegisteredAlpha'
+       *   display name: 'ParentConceptCode'
        */
-      registeredAlpha: $PropertyDef<'double', 'nullable', 'single'>;
+      parentConceptCode: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'SampleSize'
+       *   display name: 'RepositoryAnchorId'
        */
-      sampleSize: $PropertyDef<'integer', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'SchemeEntryId'
+       */
+      schemeEntryId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -260,21 +273,21 @@ export interface StatisticalClaim extends $ObjectTypeDefinition {
        */
       validationDigest: $PropertyDef<'string', 'nullable', 'single'>;
     };
-    rid: 'ri.StatisticalClaim';
+    rid: 'ri.Isco2120ConceptNode';
     status: 'ACTIVE';
-    titleProperty: 'claimId';
+    titleProperty: 'conceptNodeId';
     type: 'object';
     visibility: undefined;
   };
 }
 
-export const StatisticalClaim = {
+export const Isco2120ConceptNode = {
   type: 'object',
-  apiName: 'StatisticalClaim',
+  apiName: 'Isco2120ConceptNode',
   osdkMetadata: $osdkMetadata,
-  primaryKeyApiName: 'claimId',
+  primaryKeyApiName: 'conceptNodeId',
   primaryKeyType: 'string',
   internalDoNotUseMetadata: {
-    rid: 'ri.StatisticalClaim',
+    rid: 'ri.Isco2120ConceptNode',
   },
-} satisfies StatisticalClaim & { internalDoNotUseMetadata: { rid: string } } as StatisticalClaim;
+} satisfies Isco2120ConceptNode & { internalDoNotUseMetadata: { rid: string } } as Isco2120ConceptNode;

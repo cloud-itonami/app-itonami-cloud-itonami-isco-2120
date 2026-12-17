@@ -1,7 +1,10 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { StatisticalClaim } from './StatisticalClaim.js';
+import type { Isco2120ConceptNode } from './Isco2120ConceptNode.js';
+import type { Isco2120Receipt } from './Isco2120Receipt.js';
+import type { RepositoryAnchor } from './RepositoryAnchor.js';
+import type { BunruiTaikeiScheme } from './BunruiTaikeiScheme.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -15,39 +18,49 @@ import type {
   SingleLinkAccessor as $SingleLinkAccessor,
 } from '@osdk/client';
 
-export namespace QuantitativeModel {
+export namespace Isco2120SchemeEntry {
   export type PropertyKeys =
-    | 'alphaLevel'
-    | 'claimId'
+    | 'canonicalParentScheme'
+    | 'canonicalTargetId'
+    | 'codebookDigest'
     | 'createdAt'
     | 'egressPermitted'
     | 'executionMode'
     | 'governanceStatus'
-    | 'isActive'
-    | 'methodology'
-    | 'modelId'
-    | 'modelName'
-    | 'registeredAt'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
+    | 'revisionLabel'
+    | 'schemeCode'
+    | 'schemeEntryId'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly supportingModel: $SingleLinkAccessor<StatisticalClaim>;
+    readonly canonicalScheme: $SingleLinkAccessor<BunruiTaikeiScheme>;
+    readonly conceptNodes: Isco2120ConceptNode.ObjectSet;
+    readonly persistenceReceipts: Isco2120Receipt.ObjectSet;
+    readonly repositoryAnchor: $SingleLinkAccessor<RepositoryAnchor>;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'AlphaLevel'
+     *   display name: 'CanonicalParentScheme'
      */
-    readonly alphaLevel: $PropType['double'] | undefined;
+    readonly canonicalParentScheme: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'ClaimId'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly claimId: $PropType['string'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CodebookDigest'
+     */
+    readonly codebookDigest: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -75,33 +88,33 @@ export namespace QuantitativeModel {
     /**
      *   property status: active
      *
-     *   display name: 'IsActive'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly isActive: $PropType['boolean'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'Methodology'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly methodology: $PropType['string'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'ModelId'
+     *   display name: 'RevisionLabel'
      */
-    readonly modelId: $PropType['string'];
+    readonly revisionLabel: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'ModelName'
+     *   display name: 'SchemeCode'
      */
-    readonly modelName: $PropType['string'] | undefined;
+    readonly schemeCode: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'RegisteredAt'
+     *   display name: 'SchemeEntryId'
      */
-    readonly registeredAt: $PropType['timestamp'] | undefined;
+    readonly schemeEntryId: $PropType['string'];
     /**
      *   property status: active
      *
@@ -117,35 +130,35 @@ export namespace QuantitativeModel {
   }
   export type StrictProps = Props;
 
-  export interface ObjectSet extends $ObjectSet<QuantitativeModel, QuantitativeModel.ObjectSet> {}
+  export interface ObjectSet extends $ObjectSet<Isco2120SchemeEntry, Isco2120SchemeEntry.ObjectSet> {}
 
   export type OsdkInstance<
     OPTIONS extends never | '$rid' = never,
-    K extends keyof QuantitativeModel.Props = keyof QuantitativeModel.Props,
-  > = $Osdk.Instance<QuantitativeModel, OPTIONS, K>;
+    K extends keyof Isco2120SchemeEntry.Props = keyof Isco2120SchemeEntry.Props,
+  > = $Osdk.Instance<Isco2120SchemeEntry, OPTIONS, K>;
 
   /** @deprecated use OsdkInstance */
   export type OsdkObject<
     OPTIONS extends never | '$rid' = never,
-    K extends keyof QuantitativeModel.Props = keyof QuantitativeModel.Props,
+    K extends keyof Isco2120SchemeEntry.Props = keyof Isco2120SchemeEntry.Props,
   > = OsdkInstance<OPTIONS, K>;
 }
 
-export interface QuantitativeModel extends $ObjectTypeDefinition {
+export interface Isco2120SchemeEntry extends $ObjectTypeDefinition {
   osdkMetadata: typeof $osdkMetadata;
   type: 'object';
-  apiName: 'QuantitativeModel';
-  primaryKeyApiName: 'modelId';
+  apiName: 'Isco2120SchemeEntry';
+  primaryKeyApiName: 'schemeEntryId';
   primaryKeyType: 'string';
   __DefinitionMetadata?: {
-    objectSet: QuantitativeModel.ObjectSet;
-    props: QuantitativeModel.Props;
-    linksType: QuantitativeModel.Links;
-    strictProps: QuantitativeModel.StrictProps;
-    requiredProps: 'modelId';
-    apiName: 'QuantitativeModel';
-    description: 'A registered statistical or actuarial model with defined alpha and methodology.';
-    displayName: 'Quantitative Model';
+    objectSet: Isco2120SchemeEntry.ObjectSet;
+    props: Isco2120SchemeEntry.Props;
+    linksType: Isco2120SchemeEntry.Links;
+    strictProps: Isco2120SchemeEntry.StrictProps;
+    requiredProps: 'schemeEntryId';
+    apiName: 'Isco2120SchemeEntry';
+    description: 'Confirmed canonical scheme entry aligned to oac.BunruiTaikeiScheme (ISCO-2120).';
+    displayName: 'ISCO-2120 Scheme Entry';
     icon: {
       type: 'blueprint';
       color: '#2D72D2';
@@ -153,30 +166,39 @@ export interface QuantitativeModel extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      supportingModel: $ObjectMetadata.Link<StatisticalClaim, false>;
+      canonicalScheme: $ObjectMetadata.Link<BunruiTaikeiScheme, false>;
+      conceptNodes: $ObjectMetadata.Link<Isco2120ConceptNode, true>;
+      persistenceReceipts: $ObjectMetadata.Link<Isco2120Receipt, true>;
+      repositoryAnchor: $ObjectMetadata.Link<RepositoryAnchor, false>;
     };
     pluralDisplayName: '';
-    primaryKeyApiName: 'modelId';
+    primaryKeyApiName: 'schemeEntryId';
     primaryKeyType: 'string';
     properties: {
       /**
        *   property status: active
        *
-       *   display name: 'AlphaLevel'
+       *   display name: 'CanonicalParentScheme'
        */
-      alphaLevel: $PropertyDef<'double', 'nullable', 'single'>;
+      canonicalParentScheme: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'ClaimId'
+       *   display name: 'CanonicalTargetId'
        */
-      claimId: $PropertyDef<'string', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CodebookDigest'
+       */
+      codebookDigest: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -204,33 +226,33 @@ export interface QuantitativeModel extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsActive'
+       *   display name: 'OntologyVerificationState'
        */
-      isActive: $PropertyDef<'boolean', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'Methodology'
+       *   display name: 'RepositoryAnchorId'
        */
-      methodology: $PropertyDef<'string', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'ModelId'
+       *   display name: 'RevisionLabel'
        */
-      modelId: $PropertyDef<'string', 'non-nullable', 'single'>;
+      revisionLabel: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'ModelName'
+       *   display name: 'SchemeCode'
        */
-      modelName: $PropertyDef<'string', 'nullable', 'single'>;
+      schemeCode: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'RegisteredAt'
+       *   display name: 'SchemeEntryId'
        */
-      registeredAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      schemeEntryId: $PropertyDef<'string', 'non-nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -244,21 +266,21 @@ export interface QuantitativeModel extends $ObjectTypeDefinition {
        */
       validationDigest: $PropertyDef<'string', 'nullable', 'single'>;
     };
-    rid: 'ri.QuantitativeModel';
+    rid: 'ri.Isco2120SchemeEntry';
     status: 'ACTIVE';
-    titleProperty: 'modelId';
+    titleProperty: 'schemeEntryId';
     type: 'object';
     visibility: undefined;
   };
 }
 
-export const QuantitativeModel = {
+export const Isco2120SchemeEntry = {
   type: 'object',
-  apiName: 'QuantitativeModel',
+  apiName: 'Isco2120SchemeEntry',
   osdkMetadata: $osdkMetadata,
-  primaryKeyApiName: 'modelId',
+  primaryKeyApiName: 'schemeEntryId',
   primaryKeyType: 'string',
   internalDoNotUseMetadata: {
-    rid: 'ri.QuantitativeModel',
+    rid: 'ri.Isco2120SchemeEntry',
   },
-} satisfies QuantitativeModel & { internalDoNotUseMetadata: { rid: string } } as QuantitativeModel;
+} satisfies Isco2120SchemeEntry & { internalDoNotUseMetadata: { rid: string } } as Isco2120SchemeEntry;
