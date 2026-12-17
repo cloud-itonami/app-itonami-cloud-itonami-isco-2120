@@ -1,7 +1,12 @@
 import {
+  type InterfaceType,
+  type ObjectType,
+  OntologyEntityTypeEnum,
   defineCreateObjectAction,
   defineLink,
   defineObject,
+  importOntologyEntity,
+  importSharedPropertyType,
 } from "@osdk/maker";
 
 const str = () => ({ type: "string" as const });
@@ -29,296 +34,327 @@ const reqChoice = (values: readonly string[]) => ({
   allowedValues: oneOf(values),
 });
 
-// Governance shell: west-manifest gov/DomainGovernedArtifact from ./governance-core.mts (codex:awai-network-oac-wave4),
-// instead of a per-repository copy.
-import {
-  domainGovernedArtifact,
-  governedInterfaceMapping,
-  sptEgressPermitted,
-  sptExecutionMode,
-  sptGovernanceStatus,
-  sptValidationDigest,
-} from "./governance-core.mts";
+// Canonical SharedPropertyTypes imported from com-junkawasaki/west-manifest governance-core (zero local duplication)
+export const sptValidationDigest = importSharedPropertyType({
+  apiName: "validationDigest",
+  packageName: "gov",
+  typeHint: "string",
+});
+export const sptExecutionMode = importSharedPropertyType({
+  apiName: "executionMode",
+  packageName: "gov",
+  typeHint: "string",
+});
+export const sptEgressPermitted = importSharedPropertyType({
+  apiName: "egressPermitted",
+  packageName: "gov",
+  typeHint: "boolean",
+});
+export const sptGovernanceStatus = importSharedPropertyType({
+  apiName: "governanceStatus",
+  packageName: "gov",
+  typeHint: "string",
+});
 
-export { domainGovernedArtifact, sptEgressPermitted, sptExecutionMode, sptGovernanceStatus, sptValidationDigest };
+// Canonical InterfaceType imported from west-manifest.governance-core
+export const extDomainGovernedArtifact = {
+  __type: OntologyEntityTypeEnum.INTERFACE_TYPE,
+  apiName: "gov.DomainGovernedArtifact",
+  displayMetadata: {
+    displayName: "DomainGovernedArtifact",
+    description: "Canonical governed artifact interface imported from west-manifest governance-core.",
+  },
+  status: { type: "active" as const },
+  extendsInterfaces: [],
+  links: [],
+  propertiesV2: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+  propertiesV3: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+} as const;
+importOntologyEntity(extDomainGovernedArtifact as unknown as Parameters<typeof importOntologyEntity>[0]);
 
-const interfaceMapping = governedInterfaceMapping;
+// Canonical parent ObjectTypes imported for cross-ontology defineLink
+export const extRepositoryAnchor = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "gov.RepositoryAnchor",
+  displayName: "Repository Anchor",
+  pluralDisplayName: "Repository Anchors",
+  primaryKeyPropertyApiName: "repoId",
+  titlePropertyApiName: "repoId",
+  properties: [
+    { apiName: "repoId", type: "string", displayName: "Repository ID" },
+    { apiName: "org", type: "string", displayName: "Owned Organization" },
+    { apiName: "verificationState", type: "string", displayName: "Verification State" },
+  ],
+} as const;
+importOntologyEntity(extRepositoryAnchor as unknown as Parameters<typeof importOntologyEntity>[0]);
 
-export const objStatisticalClaim = defineObject({
-  apiName: "StatisticalClaim",
-  displayName: "Statistical Claim",
-  pluralDisplayName: "Statistical Claims",
-  description: "A claim asserting statistical significance or effect, subject to p-value and alpha arithmetic invariants.",
-  primaryKeyPropertyApiName: "claimId",
-  titlePropertyApiName: "claimId",
+export const extCanonicalParent = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "oac.BunruiTaikeiScheme",
+  displayName: "Bunrui Taikei Scheme",
+  pluralDisplayName: "Bunrui Taikei Schemes",
+  primaryKeyPropertyApiName: "schemeId",
+  titlePropertyApiName: "schemeId",
+  properties: [
+    { apiName: "schemeId", type: "string", displayName: "Canonical Parent ID" },
+    { apiName: "canonicalCode", type: "string", displayName: "Canonical Code" },
+  ],
+} as const;
+importOntologyEntity(extCanonicalParent as unknown as Parameters<typeof importOntologyEntity>[0]);
+
+const interfaceMapping = [
+  {
+    implements: extDomainGovernedArtifact as unknown as InterfaceType,
+    propertyMapping: [
+      { interfaceProperty: "gov.validationDigest", mapsTo: "validationDigest" },
+      { interfaceProperty: "gov.executionMode", mapsTo: "executionMode" },
+      { interfaceProperty: "gov.egressPermitted", mapsTo: "egressPermitted" },
+      { interfaceProperty: "gov.governanceStatus", mapsTo: "governanceStatus" },
+    ],
+  },
+];
+
+export const objIsco2120SchemeEntry = defineObject({
+  apiName: "Isco2120SchemeEntry",
+  displayName: "ISCO-2120 Scheme Entry",
+  pluralDisplayName: "ISCO-2120 Scheme Entrys",
+  description: "Confirmed canonical scheme entry aligned to oac.BunruiTaikeiScheme (ISCO-2120).",
+  primaryKeyPropertyApiName: "schemeEntryId",
+  titlePropertyApiName: "schemeEntryId",
   implementsInterfaces: interfaceMapping,
   properties: {
-    claimId: str(),
-    claimText: str(),
-    pValue: dbl(),
-    registeredAlpha: dbl(),
-    effectSize: dbl(),
-    sampleSize: int(),
-    isSignificant: bool(),
-    decisionId: str(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    schemeEntryId: str(),
+    schemeCode: str(),
+    canonicalParentScheme: str(),
+    codebookDigest: str(),
+    revisionLabel: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
 });
 
-export const objGovernanceDecision = defineObject({
-  apiName: "GovernanceDecision",
-  displayName: "Governance Decision",
-  pluralDisplayName: "Governance Decisions",
-  description: "A decision record produced by the governor node, either committing or holding a claim.",
-  primaryKeyPropertyApiName: "decisionId",
-  titlePropertyApiName: "decisionId",
+export const objIsco2120ConceptNode = defineObject({
+  apiName: "Isco2120ConceptNode",
+  displayName: "ISCO-2120 Concept Node",
+  pluralDisplayName: "ISCO-2120 Concept Nodes",
+  description: "Deterministic classification node implementing oac.ShokugyoGyoseiBunrui.",
+  primaryKeyPropertyApiName: "conceptNodeId",
+  titlePropertyApiName: "conceptNodeId",
   implementsInterfaces: interfaceMapping,
   properties: {
-    decisionId: str(),
-    decisionOutcome: str(),
-    refusalReason: str(),
-    governorVersion: str(),
-    decidedAt: ts(),
-    humanApprovalRequired: bool(),
-    ledgerEntryId: str(),
-    phaseId: str(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    conceptNodeId: str(),
+    classificationCode: str(),
+    canonicalLabel: str(),
+    hierarchyDepth: int(),
+    parentConceptCode: str(),
+    schemeEntryId: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
 });
 
-export const objAuditLedgerEntry = defineObject({
-  apiName: "AuditLedgerEntry",
-  displayName: "Audit Ledger Entry",
-  pluralDisplayName: "Audit Ledger Entrys",
-  description: "An immutable append-only record in the audit ledger capturing state transitions.",
-  primaryKeyPropertyApiName: "ledgerEntryId",
-  titlePropertyApiName: "ledgerEntryId",
+export const objIsco2120CrosswalkEdge = defineObject({
+  apiName: "Isco2120CrosswalkEdge",
+  displayName: "ISCO-2120 Crosswalk Edge",
+  pluralDisplayName: "ISCO-2120 Crosswalk Edges",
+  description: "Deterministic typed crosswalk link connecting ISCO-2120 concepts to external registries.",
+  primaryKeyPropertyApiName: "crosswalkEdgeId",
+  titlePropertyApiName: "crosswalkEdgeId",
   implementsInterfaces: interfaceMapping,
   properties: {
-    ledgerEntryId: str(),
-    phaseName: str(),
-    actorId: str(),
-    payloadHash: str(),
-    recordedAt: ts(),
-    isImmutable: bool(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    crosswalkEdgeId: str(),
+    targetSchemeCode: str(),
+    targetConceptCode: str(),
+    mappingRelation: str(),
+    conceptNodeId: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
 });
 
-export const objQuantitativeModel = defineObject({
-  apiName: "QuantitativeModel",
-  displayName: "Quantitative Model",
-  pluralDisplayName: "Quantitative Models",
-  description: "A registered statistical or actuarial model with defined alpha and methodology.",
-  primaryKeyPropertyApiName: "modelId",
-  titlePropertyApiName: "modelId",
+export const objIsco2120Receipt = defineObject({
+  apiName: "Isco2120Receipt",
+  displayName: "ISCO-2120 Yataverse Receipt",
+  pluralDisplayName: "ISCO-2120 Yataverse Receipts",
+  description: "Content-addressed CARv2 / B2 persistence receipt for ISCO-2120.",
+  primaryKeyPropertyApiName: "receiptId",
+  titlePropertyApiName: "receiptId",
   implementsInterfaces: interfaceMapping,
   properties: {
-    modelId: str(),
-    modelName: str(),
-    alphaLevel: dbl(),
-    methodology: str(),
-    registeredAt: ts(),
-    isActive: bool(),
-    claimId: str(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    receiptId: str(),
+    rootCid: str(),
+    storageBackend: str(),
+    verifiedAt: ts(),
+    schemeEntryId: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
 });
 
-export const objPipelinePhase = defineObject({
-  apiName: "PipelinePhase",
-  displayName: "Pipeline Phase",
-  pluralDisplayName: "Pipeline Phases",
-  description: "A node in the langgraph StateGraph representing a stage of the governance pipeline.",
-  primaryKeyPropertyApiName: "phaseId",
-  titlePropertyApiName: "phaseId",
-  implementsInterfaces: interfaceMapping,
-  properties: {
-    phaseId: str(),
-    phaseName: str(),
-    orderIndex: int(),
-    isTerminal: bool(),
-    requiresApproval: bool(),
-    scenarioId: str(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
-    createdAt: ts(),
-    updatedAt: ts(),
-  },
-});
-
-export const objScenarioRecord = defineObject({
-  apiName: "ScenarioRecord",
-  displayName: "Governed Scenario Record",
-  pluralDisplayName: "Governed Scenario Records",
-  description: "A test scenario in the governed-scenario harness exercising governor refusals.",
-  primaryKeyPropertyApiName: "scenarioId",
-  titlePropertyApiName: "scenarioId",
-  implementsInterfaces: interfaceMapping,
-  properties: {
-    scenarioId: str(),
-    scenarioDescription: str(),
-    expectedRefusalCount: int(),
-    actualRefusalCount: int(),
-    lastRunAt: ts(),
-    isPassing: bool(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
-    createdAt: ts(),
-    updatedAt: ts(),
-  },
-});
-
-export const linkClaimSupportedByModel = defineLink({
-  apiName: "claimSupportedByModel",
+export const linkSchemeToConceptNodes = defineLink({
+  apiName: "schemeToConceptNodes",
   one: {
-    object: objStatisticalClaim,
+    object: objIsco2120SchemeEntry,
     metadata: {
-      apiName: "supportedClaims",
-      displayName: "supportedClaims",
-      pluralDisplayName: "supportedClaims",
+      apiName: "conceptNodes",
+      displayName: "conceptNodes",
+      pluralDisplayName: "conceptNodes",
       visibility: "NORMAL",
     },
   },
   toMany: {
-    object: objQuantitativeModel,
+    object: objIsco2120ConceptNode,
     metadata: {
-      apiName: "supportingModel",
-      displayName: "supportingModel",
-      pluralDisplayName: "supportingModel",
+      apiName: "schemeEntry",
+      displayName: "schemeEntry",
+      pluralDisplayName: "schemeEntry",
       visibility: "NORMAL",
     },
   },
-  manyForeignKeyProperty: "claimId",
+  manyForeignKeyProperty: "schemeEntryId",
 });
 
-export const linkDecisionGovernsClaim = defineLink({
-  apiName: "decisionGovernsClaim",
+export const linkConceptToCrosswalkEdges = defineLink({
+  apiName: "conceptToCrosswalkEdges",
   one: {
-    object: objGovernanceDecision,
+    object: objIsco2120ConceptNode,
     metadata: {
-      apiName: "governedClaims",
-      displayName: "governedClaims",
-      pluralDisplayName: "governedClaims",
+      apiName: "crosswalkEdges",
+      displayName: "crosswalkEdges",
+      pluralDisplayName: "crosswalkEdges",
       visibility: "NORMAL",
     },
   },
   toMany: {
-    object: objStatisticalClaim,
+    object: objIsco2120CrosswalkEdge,
     metadata: {
-      apiName: "governingDecision",
-      displayName: "governingDecision",
-      pluralDisplayName: "governingDecision",
+      apiName: "sourceConcept",
+      displayName: "sourceConcept",
+      pluralDisplayName: "sourceConcept",
       visibility: "NORMAL",
     },
   },
-  manyForeignKeyProperty: "decisionId",
+  manyForeignKeyProperty: "conceptNodeId",
 });
 
-export const linkLedgerRecordsDecision = defineLink({
-  apiName: "ledgerRecordsDecision",
+export const linkSchemeToReceipts = defineLink({
+  apiName: "schemeToReceipts",
   one: {
-    object: objAuditLedgerEntry,
+    object: objIsco2120SchemeEntry,
     metadata: {
-      apiName: "recordedDecisions",
-      displayName: "recordedDecisions",
-      pluralDisplayName: "recordedDecisions",
+      apiName: "persistenceReceipts",
+      displayName: "persistenceReceipts",
+      pluralDisplayName: "persistenceReceipts",
       visibility: "NORMAL",
     },
   },
   toMany: {
-    object: objGovernanceDecision,
+    object: objIsco2120Receipt,
     metadata: {
-      apiName: "recordingEntry",
-      displayName: "recordingEntry",
-      pluralDisplayName: "recordingEntry",
+      apiName: "schemeEntry",
+      displayName: "schemeEntry",
+      pluralDisplayName: "schemeEntry",
       visibility: "NORMAL",
     },
   },
-  manyForeignKeyProperty: "ledgerEntryId",
+  manyForeignKeyProperty: "schemeEntryId",
 });
 
-export const linkPhaseContainsDecision = defineLink({
-  apiName: "phaseContainsDecision",
+export const linkToRepositoryAnchor = defineLink({
+  apiName: "isco2120ToRepositoryAnchor",
   one: {
-    object: objPipelinePhase,
+    object: extRepositoryAnchor as unknown as ObjectType,
     metadata: {
-      apiName: "phaseDecisions",
-      displayName: "phaseDecisions",
-      pluralDisplayName: "phaseDecisions",
+      apiName: "isco2120GovernedRecords",
+      displayName: "isco2120GovernedRecords",
+      pluralDisplayName: "isco2120GovernedRecords",
       visibility: "NORMAL",
     },
   },
   toMany: {
-    object: objGovernanceDecision,
+    object: objIsco2120SchemeEntry,
     metadata: {
-      apiName: "containingPhase",
-      displayName: "containingPhase",
-      pluralDisplayName: "containingPhase",
+      apiName: "repositoryAnchor",
+      displayName: "repositoryAnchor",
+      pluralDisplayName: "repositoryAnchor",
       visibility: "NORMAL",
     },
   },
-  manyForeignKeyProperty: "phaseId",
+  manyForeignKeyProperty: "repositoryAnchorId",
 });
 
-export const linkScenarioExercisesPhase = defineLink({
-  apiName: "scenarioExercisesPhase",
+export const linkToCanonicalParent = defineLink({
+  apiName: "isco2120ToCanonicalParent",
   one: {
-    object: objScenarioRecord,
+    object: extCanonicalParent as unknown as ObjectType,
     metadata: {
-      apiName: "exercisedPhases",
-      displayName: "exercisedPhases",
-      pluralDisplayName: "exercisedPhases",
+      apiName: "isco2120SchemeItems",
+      displayName: "isco2120SchemeItems",
+      pluralDisplayName: "isco2120SchemeItems",
       visibility: "NORMAL",
     },
   },
   toMany: {
-    object: objPipelinePhase,
+    object: objIsco2120SchemeEntry,
     metadata: {
-      apiName: "exercisingScenario",
-      displayName: "exercisingScenario",
-      pluralDisplayName: "exercisingScenario",
+      apiName: "canonicalScheme",
+      displayName: "canonicalScheme",
+      pluralDisplayName: "canonicalScheme",
       visibility: "NORMAL",
     },
   },
-  manyForeignKeyProperty: "scenarioId",
+  manyForeignKeyProperty: "canonicalTargetId",
 });
 
-export const actionRegisterQuantitativeModel = defineCreateObjectAction({
-  objectType: objQuantitativeModel,
-  apiName: "register-quantitative-model",
-  displayName: "Register Quantitative Model",
-  description: "Registers a new statistical or actuarial model with its alpha level and methodology.",
+export const actionConfirmTaxonomyScheme = defineCreateObjectAction({
+  objectType: objIsco2120SchemeEntry,
+  apiName: "confirm-taxonomy-scheme",
+  displayName: "Confirm Taxonomy Scheme",
+  description: "Confirm ISCO-2120 scheme linkage to itonami .kotoba with VALIDATE_ONLY dry-run.",
   status: "active",
   parameterConfiguration: {
-    modelId: reqStr(),
-    modelName: reqStr(),
-    alphaLevel: reqDbl(),
-    methodology: reqStr(),
+    schemeEntryId: reqStr(),
+    schemeCode: reqStr(),
+    canonicalParentScheme: reqStr(),
+    codebookDigest: reqStr(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -327,17 +363,17 @@ export const actionRegisterQuantitativeModel = defineCreateObjectAction({
   },
 });
 
-export const actionSubmitStatisticalClaim = defineCreateObjectAction({
-  objectType: objStatisticalClaim,
-  apiName: "submit-statistical-claim",
-  displayName: "Submit Statistical Claim",
-  description: "Submits a new statistical claim for governance review through the pipeline.",
+export const actionRegisterConceptNode = defineCreateObjectAction({
+  objectType: objIsco2120ConceptNode,
+  apiName: "register-concept-node",
+  displayName: "Register Concept Node",
+  description: "Deterministically register a ISCO-2120 concept node from the official codebook.",
   status: "active",
   parameterConfiguration: {
-    claimId: reqStr(),
-    claimText: reqStr(),
-    pValue: reqDbl(),
-    registeredAlpha: reqDbl(),
+    conceptNodeId: reqStr(),
+    classificationCode: reqStr(),
+    canonicalLabel: reqStr(),
+    hierarchyDepth: reqInt(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -346,55 +382,17 @@ export const actionSubmitStatisticalClaim = defineCreateObjectAction({
   },
 });
 
-export const actionRecordGovernanceDecision = defineCreateObjectAction({
-  objectType: objGovernanceDecision,
-  apiName: "record-governance-decision",
-  displayName: "Record Governance Decision",
-  description: "Records a commit, hold, or refuse decision produced by the governor actor.",
+export const actionRecordCrosswalkEdge = defineCreateObjectAction({
+  objectType: objIsco2120CrosswalkEdge,
+  apiName: "record-crosswalk-edge",
+  displayName: "Record Crosswalk Edge",
+  description: "Record a verified crosswalk edge from ISCO-2120.",
   status: "active",
   parameterConfiguration: {
-    decisionId: reqStr(),
-    decisionOutcome: reqStr(),
-    refusalReason: reqStr(),
-    governorVersion: reqStr(),
-    egressPermitted: reqBool(),
-    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
-    validationDigest: reqStr(),
-    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
-    createdAt: reqTs(),
-  },
-});
-
-export const actionAppendAuditLedgerEntry = defineCreateObjectAction({
-  objectType: objAuditLedgerEntry,
-  apiName: "append-audit-ledger-entry",
-  displayName: "Append Audit Ledger Entry",
-  description: "Appends an immutable entry to the audit ledger capturing a state transition.",
-  status: "active",
-  parameterConfiguration: {
-    ledgerEntryId: reqStr(),
-    phaseName: reqStr(),
-    actorId: reqStr(),
-    payloadHash: reqStr(),
-    egressPermitted: reqBool(),
-    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
-    validationDigest: reqStr(),
-    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
-    createdAt: reqTs(),
-  },
-});
-
-export const actionRunGovernedScenario = defineCreateObjectAction({
-  objectType: objScenarioRecord,
-  apiName: "run-governed-scenario",
-  displayName: "Run Governed Scenario",
-  description: "Executes a governed-scenario harness scenario and records the refusal count.",
-  status: "active",
-  parameterConfiguration: {
-    scenarioId: reqStr(),
-    scenarioDescription: reqStr(),
-    expectedRefusalCount: reqInt(),
-    actualRefusalCount: reqInt(),
+    crosswalkEdgeId: reqStr(),
+    targetSchemeCode: reqStr(),
+    targetConceptCode: reqStr(),
+    mappingRelation: reqStr(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
